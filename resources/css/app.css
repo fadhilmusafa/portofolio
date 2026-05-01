@@ -5,3 +5,35 @@
 [x-cloak] {
     display: none !important;
 }
+
+@layer base {
+    html.dark {
+        color-scheme: dark;
+    }
+
+    .dark input,
+    .dark select,
+    .dark textarea {
+        color: #e5e7eb;
+        background-color: #020617;
+        border-color: #334155;
+    }
+
+    .dark input::placeholder,
+    .dark textarea::placeholder {
+        color: #64748b;
+    }
+
+    .dark table thead {
+        color: #cbd5e1;
+    }
+
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: #94a3b8 transparent;
+    }
+
+    .dark * {
+        scrollbar-color: #475569 transparent;
+    }
+}

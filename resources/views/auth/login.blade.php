@@ -37,10 +37,28 @@
                 </button>
             </form>
 
+            @php
+                $waliDemo = null;
+                $bendaharaDemo = null;
+                if (\Illuminate\Support\Facades\Schema::hasTable('pengguna')) {
+                    $bendaharaDemo = \App\Models\User::where('role', 'bendahara')->first();
+                    if (\Illuminate\Support\Facades\Schema::hasTable('wali_kelas')) {
+                        $waliDemo = \App\Models\User::where('role', 'guru')
+                            ->whereIn('id_tenaga_pendidik', \App\Models\WaliKelas::where('status_aktif', true)->pluck('id_tenaga_pendidik'))
+                            ->first();
+                    }
+                }
+            @endphp
             <div class="mt-5 rounded-2xl bg-slate-50 p-4 text-sm text-slate-600">
                 <div class="font-bold text-slate-800">Akun uji cepat</div>
                 <div class="mt-1">Operator: <span class="font-mono">mt2</span> / <span class="font-mono">SISKA-2026</span></div>
                 <div>Guru: <span class="font-mono">mal2</span> / <span class="font-mono">SISKA-2026</span></div>
+                @if($waliDemo)
+                    <div>Wali Kelas: <span class="font-mono">{{ $waliDemo->nama_pengguna }}</span> / <span class="font-mono">SISKA-2026</span></div>
+                @endif
+                @if($bendaharaDemo)
+                    <div>Bendahara: <span class="font-mono">{{ $bendaharaDemo->nama_pengguna }}</span> / <span class="font-mono">SISKA-2026</span></div>
+                @endif
             </div>
         </div>
     </div>

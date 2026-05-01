@@ -25,6 +25,7 @@ use App\Http\Controllers\TagihanController;
 use App\Http\Controllers\PembayaranController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\AuditLogController;
+use App\Http\Controllers\RankingController;
 
 Route::get('/', function () {
     return auth()->check()
@@ -86,24 +87,29 @@ Route::middleware(['role:operator,guru,kepsek'])->group(function () {
     Route::post('/nilai/{nilai}/submit', [NilaiSiswaController::class, 'submit'])->name('nilai.submit');
     Route::post('/nilai/{nilai}/lock', [NilaiSiswaController::class, 'lock'])->name('nilai.lock');
     Route::post('/nilai/{nilai}/reopen', [NilaiSiswaController::class, 'reopen'])->name('nilai.reopen');
+    Route::get('/ranking', [RankingController::class, 'index'])->name('ranking.index');
     Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
 });
 
-Route::middleware(['role:operator,guru'])->group(function () {
+Route::middleware(['role:operator,guru,kepsek'])->group(function () {
     Route::get('/wali/dashboard', [WaliDashboardController::class, 'index'])->name('wali.dashboard');
     Route::resource('denah', DenahKelasController::class)->only(['index', 'create', 'store', 'show']);
     Route::post('/denah/{denah}/save', [DenahKelasController::class, 'save'])->name('denah.save');
     Route::get('/rapor', [RaporController::class, 'index'])->name('rapor.index');
     Route::post('/rapor/generate', [RaporController::class, 'generate'])->name('rapor.generate');
     Route::get('/rapor/{rapor}', [RaporController::class, 'show'])->name('rapor.show');
+    Route::get('/rapor/{rapor}/download', [RaporController::class, 'download'])->name('rapor.download');
     Route::post('/rapor/{rapor}/note', [RaporController::class, 'note'])->name('rapor.note');
+    Route::post('/rapor/{rapor}/sign', [RaporController::class, 'sign'])->name('rapor.sign');
     Route::post('/rapor/{rapor}/finalize', [RaporController::class, 'finalize'])->name('rapor.finalize');
 });
 
 Route::middleware(['role:operator,bendahara'])->group(function () {
     Route::resource('jenis-tagihan', JenisTagihanController::class)->except(['show', 'destroy']);
-    Route::resource('tagihan', TagihanController::class)->only(['index', 'create', 'store']);
-    Route::resource('pembayaran', PembayaranController::class)->only(['index', 'create', 'store']);
+    Route::get('/spp', [TagihanController::class, 'spp'])->name('spp.index');
+    Route::resource('tagihan', TagihanController::class)->only(['index', 'create', 'store', 'edit', 'update']);
+    Route::get('/pembayaran/{pembayaran}/bukti', [PembayaranController::class, 'receipt'])->name('pembayaran.receipt');
+    Route::resource('pembayaran', PembayaranController::class)->only(['index', 'create', 'store', 'edit', 'update']);
 });
 
  /*

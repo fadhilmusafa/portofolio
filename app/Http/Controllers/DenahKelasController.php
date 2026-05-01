@@ -25,8 +25,10 @@ class DenahKelasController extends Controller
 
     public function show(string $id)
     {
-        $denah = DenahKelas::with(['kelas', 'items.siswa'])->findOrFail($id);
+        $denah = DenahKelas::with(['kelas', 'items.siswa', 'items.siswaKedua'])->findOrFail($id);
         $this->authorizeDenah($denah->id_kelas);
+        $this->ensureAllStudentsAssigned($denah);
+        $denah->load(['kelas', 'items.siswa', 'items.siswaKedua']);
 
         return view('denah.show', [
             'denah' => $denah,
@@ -36,6 +38,8 @@ class DenahKelasController extends Controller
 
     public function create(Request $request)
     {
+        abort_if(auth()->user()->role === 'kepsek', 403);
+
         return view('denah.create', [
             'kelas' => Kelas::where('status_aktif', true)->orderBy('nama_kelas')->get(),
         ]);
@@ -43,6 +47,8 @@ class DenahKelasController extends Controller
 
     public function store(Request $request)
     {
+        abort_if(auth()->user()->role === 'kepsek', 403);
+
         $validated = $request->validate([
             'id_kelas' => ['required', 'exists:kelas,id'],
             'nama_denah' => ['required', 'string', 'max:100'],
@@ -54,14 +60,18 @@ class DenahKelasController extends Controller
         $validated['status_aktif'] = true;
         $denah = DenahKelas::create($validated);
 
-        $students = SiswaKelas::where('id_kelas', $denah->id_kelas)->where('status_aktif', true)->limit(40)->get();
-        foreach ($students as $i => $row) {
+        $students = SiswaKelas::where('id_kelas', $denah->id_kelas)->where('status_aktif', true)->get()->values();
+        foreach ($students->chunk(2)->values() as $i => $pair) {
+            $pair = $pair->values();
             DenahKelasItem::create([
                 'id_denah' => $denah->id,
                 'tipe_item' => 'meja',
-                'posisi_x' => 24 + (($i % 4) * 150),
+                'posisi_x' => 24 + (($i % 4) * 170),
                 'posisi_y' => 80 + (intdiv($i, 4) * 92),
-                'id_siswa' => $row->id_siswa,
+                'lebar' => 148,
+                'tinggi' => 76,
+                'id_siswa' => $pair->get(0)?->id_siswa,
+                'id_siswa_2' => $pair->get(1)?->id_siswa,
                 'label' => 'Meja '.($i + 1),
             ]);
         }
@@ -72,6 +82,8 @@ class DenahKelasController extends Controller
 
     public function save(Request $request, string $id)
     {
+        abort_if(auth()->user()->role === 'kepsek', 403);
+
         $denah = DenahKelas::findOrFail($id);
         $this->authorizeDenah($denah->id_kelas);
         $items = $request->validate(['items' => ['required', 'array']])['items'];
@@ -89,7 +101,7 @@ class DenahKelasController extends Controller
 
     private function authorizeDenah(int $kelasId): void
     {
-        if (auth()->user()->role === 'operator') {
+        if (in_array(auth()->user()->role, ['operator', 'kepsek'], true)) {
             return;
         }
         $allowed = WaliKelas::where('id_tenaga_pendidik', auth()->user()->id_tenaga_pendidik)
@@ -97,5 +109,65 @@ class DenahKelasController extends Controller
             ->where('status_aktif', true)
             ->exists();
         abort_unless($allowed, 403, 'Hanya wali kelas aktif yang dapat mengelola denah ini.');
+    }
+
+    private function ensureAllStudentsAssigned(DenahKelas $denah): void
+    {
+        $studentIds = SiswaKelas::where('id_kelas', $denah->id_kelas)
+            ->where('status_aktif', true)
+            ->orderBy('id')
+            ->pluck('id_siswa')
+            ->values();
+
+        $assigned = DenahKelasItem::where('id_denah', $denah->id)
+            ->where('tipe_item', 'meja')
+            ->get(['id_siswa', 'id_siswa_2'])
+            ->flatMap(fn ($item) => [$item->id_siswa, $item->id_siswa_2])
+            ->filter()
+            ->unique()
+            ->values();
+
+        $missing = $studentIds->diff($assigned)->values();
+        if ($missing->isEmpty()) {
+            return;
+        }
+
+        $desks = DenahKelasItem::where('id_denah', $denah->id)
+            ->where('tipe_item', 'meja')
+            ->orderBy('id')
+            ->get();
+
+        foreach ($desks as $desk) {
+            if ($missing->isEmpty()) {
+                break;
+            }
+
+            if (!$desk->id_siswa) {
+                $desk->id_siswa = $missing->shift();
+            }
+
+            if (!$desk->id_siswa_2 && $missing->isNotEmpty()) {
+                $desk->id_siswa_2 = $missing->shift();
+            }
+
+            $desk->save();
+        }
+
+        $startIndex = $desks->count();
+        foreach ($missing->chunk(2)->values() as $index => $pair) {
+            $pair = $pair->values();
+            $seatIndex = $startIndex + $index;
+            DenahKelasItem::create([
+                'id_denah' => $denah->id,
+                'tipe_item' => 'meja',
+                'posisi_x' => 120 + (($seatIndex % 4) * 170),
+                'posisi_y' => 110 + (intdiv($seatIndex, 4) * 96),
+                'lebar' => 148,
+                'tinggi' => 76,
+                'id_siswa' => $pair->get(0),
+                'id_siswa_2' => $pair->get(1),
+                'label' => 'Meja '.($seatIndex + 1),
+            ]);
+        }
     }
 }

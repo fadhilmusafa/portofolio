@@ -1,1 +1,20 @@
-<x-app-layout><x-slot name="header"><h1 class="text-lg font-bold">Input Pembayaran</h1></x-slot><div class="mx-auto max-w-2xl rounded-2xl border bg-white p-5 dark:border-slate-800 dark:bg-slate-900"><form method="POST" action="{{ route('pembayaran.store') }}" class="grid gap-4">@csrf <select name="id_tagihan" class="rounded-xl border-slate-300">@foreach($tagihan as $t)<option value="{{ $t->id }}">{{ $t->siswa->nama_lengkap ?? '-' }} - {{ $t->jenisTagihan->nama_tagihan ?? '-' }} - Sisa Rp {{ number_format($t->nominal - $t->total_bayar,0,',','.') }}</option>@endforeach</select><input type="date" name="tanggal_bayar" value="{{ now()->toDateString() }}" class="rounded-xl border-slate-300"><input type="number" name="nominal_bayar" placeholder="Nominal bayar" class="rounded-xl border-slate-300" required><input name="metode" value="Tunai" class="rounded-xl border-slate-300"><textarea name="keterangan" placeholder="Keterangan" class="rounded-xl border-slate-300"></textarea><button class="rounded-xl bg-blue-600 px-4 py-2 font-bold text-white">Simpan</button></form></div></x-app-layout>
+<x-app-layout>
+    <x-slot name="header"><h1 class="text-lg font-bold">Input Pembayaran</h1></x-slot>
+    <div class="mx-auto max-w-2xl rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <form method="POST" action="{{ route('pembayaran.store') }}" class="grid gap-4">
+            @csrf
+            <select name="id_tagihan" class="rounded-xl border-slate-300 text-sm dark:border-slate-700 dark:bg-slate-950">
+                @foreach($tagihan as $t)
+                    <option value="{{ $t->id }}">{{ $t->siswa->nama_lengkap ?? '-' }} - {{ $t->jenisTagihan->nama_tagihan ?? '-' }} {{ optional($t->periode_bulan)->translatedFormat('M Y') }} - Sisa Rp {{ number_format($t->nominal - $t->total_bayar,0,',','.') }}</option>
+                @endforeach
+            </select>
+            <div class="grid gap-4 md:grid-cols-2">
+                <input type="date" name="tanggal_bayar" value="{{ now()->toDateString() }}" class="rounded-xl border-slate-300 text-sm dark:border-slate-700 dark:bg-slate-950">
+                <input type="number" name="nominal_bayar" placeholder="Nominal bayar" class="rounded-xl border-slate-300 text-sm dark:border-slate-700 dark:bg-slate-950" required>
+            </div>
+            <input name="metode" value="Tunai" class="rounded-xl border-slate-300 text-sm dark:border-slate-700 dark:bg-slate-950">
+            <textarea name="keterangan" placeholder="Keterangan" class="rounded-xl border-slate-300 text-sm dark:border-slate-700 dark:bg-slate-950"></textarea>
+            <button class="rounded-xl bg-blue-600 px-4 py-2 font-bold text-white">Simpan</button>
+        </form>
+    </div>
+</x-app-layout>

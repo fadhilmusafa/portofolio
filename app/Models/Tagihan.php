@@ -8,7 +8,13 @@ class Tagihan extends Model
 {
     protected $table = 'tagihan';
 
-    protected $fillable = ['id_siswa', 'id_kelas', 'id_jenis_tagihan', 'nominal', 'total_bayar', 'tanggal_tagihan', 'jatuh_tempo', 'status', 'keterangan'];
+    protected $fillable = ['id_siswa', 'id_kelas', 'id_jenis_tagihan', 'periode_bulan', 'nominal', 'total_bayar', 'tanggal_tagihan', 'jatuh_tempo', 'status', 'keterangan'];
+
+    protected $casts = [
+        'periode_bulan' => 'date',
+        'tanggal_tagihan' => 'date',
+        'jatuh_tempo' => 'date',
+    ];
 
     public function siswa()
     {
