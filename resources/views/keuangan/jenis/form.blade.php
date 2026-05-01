@@ -1,0 +1,5 @@
+<div><label class="font-semibold">Nama Tagihan</label><input name="nama_tagihan" value="{{ old('nama_tagihan', $jenis->nama_tagihan ?? '') }}" class="mt-1 w-full rounded-xl border-slate-300" required></div>
+<div><label class="font-semibold">Nominal Default</label><input type="number" name="nominal_default" value="{{ old('nominal_default', $jenis->nominal_default ?? 0) }}" class="mt-1 w-full rounded-xl border-slate-300" required></div>
+<div><label class="font-semibold">Keterangan</label><textarea name="keterangan" class="mt-1 w-full rounded-xl border-slate-300">{{ old('keterangan', $jenis->keterangan ?? '') }}</textarea></div>
+<label class="flex items-center gap-2"><input type="checkbox" name="status_aktif" value="1" @checked(old('status_aktif', $jenis->status_aktif ?? true))> Aktif</label>
+<div class="flex justify-end gap-2"><a href="{{ route('jenis-tagihan.index') }}" class="rounded-xl bg-slate-100 px-4 py-2 font-bold">Batal</a><button class="rounded-xl bg-blue-600 px-4 py-2 font-bold text-white">Simpan</button></div>

@@ -1,0 +1,1 @@
+<x-app-layout><x-slot name="header"><h1 class="text-lg font-bold">Tambah Semester</h1></x-slot><div class="mx-auto max-w-2xl rounded-2xl border bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"><form method="POST" action="{{ route('semester.store') }}" class="grid gap-4">@csrf @include('semester.form', ['semester' => null])</form></div></x-app-layout>

@@ -1,0 +1,1 @@
+<x-app-layout><x-slot name="header"><h1 class="text-lg font-bold">Edit Jenis Tagihan</h1></x-slot><div class="mx-auto max-w-2xl rounded-2xl border bg-white p-5 dark:border-slate-800 dark:bg-slate-900"><form method="POST" action="{{ route('jenis-tagihan.update', $jenis->id) }}" class="grid gap-4">@csrf @method('PUT') @include('keuangan.jenis.form')</form></div></x-app-layout>

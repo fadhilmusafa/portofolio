@@ -1,0 +1,8 @@
+<x-app-layout>
+    <x-slot name="header"><div><h1 class="text-lg font-bold">Rapor</h1><p class="text-sm text-slate-500">Generate, catatan, dan finalisasi rapor.</p></div></x-slot>
+    @include('shared.flash')
+    <div class="mb-4 rounded-2xl border bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+        <form method="POST" action="{{ route('rapor.generate') }}" class="grid gap-3 md:grid-cols-4">@csrf <input name="id_kelas" placeholder="ID kelas (operator)" class="rounded-xl border-slate-300"><input name="tahun_ajaran" value="2025/2026" class="rounded-xl border-slate-300"><select name="semester" class="rounded-xl border-slate-300"><option>Ganjil</option><option>Genap</option></select><button class="rounded-xl bg-blue-600 px-4 py-2 font-bold text-white">Generate</button></form>
+    </div>
+    <div class="rounded-2xl border bg-white p-4 dark:border-slate-800 dark:bg-slate-900"><div class="overflow-x-auto"><table class="min-w-full text-sm"><thead class="bg-slate-50"><tr><th class="p-3 text-left">Siswa</th><th class="p-3">Kelas</th><th class="p-3">Periode</th><th class="p-3">Status</th><th class="p-3"></th></tr></thead><tbody class="divide-y">@forelse($data as $item)<tr><td class="p-3 font-bold">{{ $item->siswa->nama_lengkap ?? '-' }}</td><td class="p-3">{{ $item->kelas->nama_kelas ?? '-' }}</td><td class="p-3">{{ $item->tahun_ajaran }} / {{ $item->semester }}</td><td class="p-3">{{ $item->status }}</td><td class="p-3 text-right"><a class="font-semibold text-blue-600" href="{{ route('rapor.show', $item->id) }}">Buka</a></td></tr>@empty<tr><td colspan="5" class="p-8 text-center text-slate-500">Belum ada rapor.</td></tr>@endforelse</tbody></table></div>{{ $data->links() }}</div>
+</x-app-layout>

@@ -1,0 +1,1 @@
+<x-app-layout><x-slot name="header"><h1 class="text-lg font-bold">Edit Semester</h1></x-slot><div class="mx-auto max-w-2xl rounded-2xl border bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"><form method="POST" action="{{ route('semester.update', $semester->id) }}" class="grid gap-4">@csrf @method('PUT') @include('semester.form')</form></div></x-app-layout>

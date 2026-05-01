@@ -1,0 +1,1 @@
+<x-app-layout><x-slot name="header"><h1 class="text-lg font-bold">Tambah Jenis Tagihan</h1></x-slot><div class="mx-auto max-w-2xl rounded-2xl border bg-white p-5 dark:border-slate-800 dark:bg-slate-900"><form method="POST" action="{{ route('jenis-tagihan.store') }}" class="grid gap-4">@csrf @include('keuangan.jenis.form', ['jenis' => null])</form></div></x-app-layout>
